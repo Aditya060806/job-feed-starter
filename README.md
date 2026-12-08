@@ -31,7 +31,10 @@ python app.py                      # then open http://127.0.0.1:5000/jobs?city=P
 2. **Case-sensitive city names.** Aliases only matched lower case, so "Gurgaon", "Delhi" and "Navi Mumbai" passed through unchanged and three cities appeared under two names each. The lookup now ignores case and extra spaces.
 3. **Case-sensitive dedupe.** "DATA ANALYST" and "Data Analyst" counted as different posts, so 8 re-listed posts stayed in the feed. Dedupe now ignores case and spacing.
 
-One fix outside the brief: `load()` opened `data/jobs.json` relative to the current folder, so it failed when run from any other folder. It now finds the file from the package location.
+Two fixes outside the brief:
+
+- `load()` opened `data/jobs.json` relative to the current folder, so it failed when run from any other folder. It now finds the file from the package location.
+- Plain `pytest -q`, the command in the brief, stopped with `ModuleNotFoundError: No module named 'jobfeed'` in a fresh checkout, because pytest only puts `tests/` on the import path. `python -m pytest` worked because Python also adds the current folder. `pytest.ini` adds the repo root (`pythonpath = .`), so both commands work. The test file is unchanged.
 
 ## Why dedupe also checks the link
 
@@ -115,6 +118,7 @@ app.py               Flask app: GET /jobs, plus GET / with a usage hint
 requirements.txt     Flask, the only dependency (and only for the API)
 data/jobs.json       325 fictional posts
 tests/test_feed.py   the three original tests, unchanged
+pytest.ini           lets plain pytest -q import jobfeed
 NOTES.md             what broke, what changed, what was thrown away
 ISSUE.md             the brief
 ```
