@@ -1,7 +1,10 @@
-# NOTES
-- **What broke:** `min_years` took the last number, so 59 "0-2 yrs"/"1-3 years" posts read as senior. City aliases and `dedupe` were case-sensitive. Old feed: 132 posts, 82 real fresher posts missing, 8 duplicates in, cities split (Gurgaon/Gurugram, Delhi/New Delhi, Navi Mumbai/Mumbai).
-- **What I changed:** the lowest number wins; aliases and dedupe ignore case and spacing; `load()` works from any folder; `pytest.ini` (`pythonpath = .`) lets plain `pytest -q` import `jobfeed` (it stopped with ModuleNotFoundError before). Tests untouched, 3/3 pass; the feed is now 206 posts.
-- **Dedupe key:** company + title + city is not unique here. Keyed on that alone, 94 rows go: the 25 re-listings plus 69 distinct posts (own link, date, experience), 42 of them for freshers. So the key also has the link minus `utm_*`/`gclid`/`fbclid`; exactly the 25 re-listed rows (J301-J325) go.
-- **Backend:** `search()` in `jobfeed/feed.py`; `app.py` (Flask) serves `GET /jobs?city=Pune&q=analyst`, JSON newest first. Live: https://job-feed-aditya.vercel.app/jobs?city=Pune&q=analyst
-- **What I threw away:** the 25 duplicate rows (dropped by `dedupe`; `data/jobs.json` is untouched) and the company+title+city-only key. I skipped the frontend track.
-- **Limits:** 17 "Senior Software Engineer" posts carry fresher-level experience ("0-2 yrs", "Internship"...); they stay because I trust the experience field. "intern" is a substring match ("international" would count as 0 years) and "6 months" reads as 6 years. No new tests for `search()` or the API; I checked both by script, locally and live.
+## What broke
+- `min_years` used the last number, so "0-2 yrs" meant 2 years and "1-3 years" meant 3. That kept 59 fresher jobs out of the feed.
+- City aliases and `dedupe` were case-sensitive, so "Gurgaon" never became "Gurugram" and 8 re-posts with their titles in capitals counted as new jobs.
+## What I changed
+- `min_years` takes the lowest number now. Aliases and `dedupe` ignore case and extra spaces, and `load()` works from any folder. Tests untouched, all 3 pass.
+- `dedupe` also compares the job link with tracking params like `utm_source` stripped, which drops the 25 re-posts and nothing else. The feed went from 132 jobs to 206.
+- Added `search()` and put it behind `GET /jobs` with Flask, deployed on Vercel. Plain `pytest -q` couldn't import `jobfeed`, so there's a `pytest.ini` too.
+## What I threw away or skipped
+- I first tried the old company + title + city key with case and city names fixed. It passed the tests but deleted 69 jobs that weren't duplicates, 42 of them for freshers. I dropped it.
+- The frontend track. I also haven't written tests for `search()` or the API yet. I checked both with scripts, locally and on the live URL.
