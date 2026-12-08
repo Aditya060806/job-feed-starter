@@ -6,7 +6,7 @@ A small Python job feed for freshers. It cleans 325 fictional job posts into a f
 
 | | Before | After |
 |---|---|---|
-| Tests (`pytest -q`) | 0 of 3 pass | 3 of 3 pass, test file untouched |
+| Tests (`pytest -q`) | 0 of 3 pass | the 3 original tests pass untouched, plus 11 new ones for `search()` and the API |
 | Fresher posts in the feed | 124 of 206 | 206 of 206 |
 | Duplicate rows in the feed | 8 | 0 |
 | Cities listed under two names | 3 (Gurgaon/Gurugram, Delhi/New Delhi, Navi Mumbai/Mumbai) | 0 |
@@ -19,9 +19,10 @@ Needs Python 3.9 or newer (tested on 3.12).
 
 ```bash
 pip install pytest
-pytest -q                          # 3 passed
+pytest -q                          # 11 passed, 3 skipped (the 3 API tests need Flask)
 
-pip install -r requirements.txt    # Flask, only needed for the API
+pip install -r requirements.txt    # Flask, for the API and its tests
+pytest -q                          # 14 passed
 python app.py                      # then open http://127.0.0.1:5000/jobs?city=Pune&q=analyst
 ```
 
@@ -113,21 +114,21 @@ The input list is never changed. Results are copies.
 ## Project layout
 
 ```
-jobfeed/feed.py      cleaning rules and search()
-app.py               Flask app: GET /jobs, plus GET / with a usage hint
-requirements.txt     Flask, the only dependency (and only for the API)
-data/jobs.json       325 fictional posts
-tests/test_feed.py   the three original tests, unchanged
-pytest.ini           lets plain pytest -q import jobfeed
-NOTES.md             what broke, what changed, what was thrown away
-ISSUE.md             the brief
+jobfeed/feed.py               cleaning rules and search()
+app.py                        Flask app: GET /jobs, plus GET / with a usage hint
+requirements.txt              Flask, the only dependency (only the API and its tests need it)
+data/jobs.json                325 fictional posts
+tests/test_feed.py            the three original tests, unchanged
+tests/test_search_and_api.py  11 tests for search() and GET /jobs
+pytest.ini                    lets plain pytest -q import jobfeed
+NOTES.md                      what broke, what changed, what was thrown away
+ISSUE.md                      the brief
 ```
 
 ## Known limits
 
 - 17 "Senior Software Engineer" posts are tagged with fresher-level experience ("0-2 yrs", "Internship", "Fresher" and similar). The feed trusts the experience field, so they stay in.
 - Experience parsing is simple. "intern" is a substring match, so "international" would count as 0 years, and "6 months" reads as 6 years. Neither appears in this data.
-- There are no tests yet for `search()` or the API. I checked both by script, against local results and the live URL.
 - The API loads the JSON file once at startup. There is no database, paging or auth, because 325 rows don't need them.
 
 ## Deploy
